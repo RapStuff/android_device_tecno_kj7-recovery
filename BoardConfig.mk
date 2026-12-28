@@ -154,6 +154,7 @@ TW_FRAMERATE := 120
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_MAX_BRIGHTNESS := 511
 TW_DEFAULT_BRIGHTNESS := 256
+TW_NO_SCREEN_BLANK := true
 TW_CUSTOM_CPU_TEMP_PATH := "/sys/devices/virtual/thermal/thermal_zone14/temp"
 TW_USE_LEGACY_BATTERY_SERVICES := true
 
