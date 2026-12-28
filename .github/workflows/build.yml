@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       MANIFEST_BRANCH:
-        description: 'OrangeFox sync branch'
+        description: 'OrangeFox manifest branch'
         required: true
         default: '16.0'
         type: choice
@@ -14,25 +14,69 @@ on:
         description: 'Lunch target'
         required: true
         default: 'twrp_kj7-bp2a-eng'
+        type: string
       BUILD_TARGET:
         description: 'Build target'
         required: true
         default: 'vendorbootimage'
+        type: string
+      REFRESH_REPO_CACHE:
+        description: 'Rebuild cached repo Git objects'
+        required: false
+        default: false
+        type: boolean
+      PUBLISH_RELEASE:
+        description: 'Publish prerelease on GitHub Releases'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: orangefox-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     name: build-kj7
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
+      contents: write
+      actions: write
+    env:
+      USE_CCACHE: '1'
+      CCACHE_EXEC: /usr/bin/ccache
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}/fox
+      CCACHE_MAXSIZE: 4G
+      CCACHE_COMPRESS: '1'
+      CCACHE_COMPRESSLEVEL: '1'
+      CCACHE_NOHASHDIR: '1'
+      CCACHE_COMPILERCHECK: content
+      CCACHE_SLOPPINESS: include_file_mtime,include_file_ctime,time_macros
+
     steps:
       - name: Checkout device tree
         uses: actions/checkout@v4
         with:
           path: device-tree
+          fetch-depth: 1
 
       - name: Free disk space
         uses: rokibhasansagar/slimhub_actions@main
+
+      - name: Configure swap space
+        run: |
+          set -euo pipefail
+          sudo swapoff -a || true
+          sudo rm -f /swapfile
+          if ! (sudo fallocate -l 12G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile); then
+            sudo rm -f /swapfile
+            sudo dd if=/dev/zero of=/swapfile bs=1M count=12288 status=none
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile
+            sudo swapon /swapfile
+          fi
+          swapon --show
 
       - name: Install build dependencies
         run: |
@@ -47,44 +91,231 @@ jobs:
           sudo chmod a+rx /usr/local/bin/repo
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global color.ui false
+          git config --global protocol.version 2
 
-      - name: Sync OrangeFox sources
+      - name: Prepare repo workspace
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/fox/.repo-cache-seed"
+
+      - name: Restore repo sync cache
+        id: repo-cache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/fox/.repo-cache-seed
+          key: repo-seed-v1-${{ inputs.MANIFEST_BRANCH }}-${{ github.run_id }}
+          restore-keys: |
+            repo-seed-v1-${{ inputs.MANIFEST_BRANCH }}-
+
+      - name: Seed repo object cache
+        run: |
+          ROOT="$GITHUB_WORKSPACE/fox"
+          SEED="$ROOT/.repo-cache-seed/project-objects"
+          OBJECTS="$ROOT/.repo/project-objects"
+          if [ -d "$SEED" ]; then
+            mkdir -p "$ROOT/.repo"
+            rm -rf "$OBJECTS"
+            mv "$SEED" "$OBJECTS"
+            echo "Restored cached repo Git objects."
+          else
+            echo "No repo object cache restored."
+          fi
+          rm -rf "$ROOT/.repo-cache-seed"
+
+      - name: Sync OrangeFox manifest
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/fox_sync" "$GITHUB_WORKSPACE/fox"
-          git clone --depth=1 --single-branch https://gitlab.com/OrangeFox/sync.git "$GITHUB_WORKSPACE/fox_sync/sync"
-          cd "$GITHUB_WORKSPACE/fox_sync/sync"
-          ./orangefox_sync.sh --branch "${{ inputs.MANIFEST_BRANCH }}" --path "$GITHUB_WORKSPACE/fox"
+          cd "$GITHUB_WORKSPACE/fox"
+          repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git -b "fox_${{ inputs.MANIFEST_BRANCH }}"
+          repo sync -c -j8 --retry-fetches=3 --optimized-fetch --prune --no-clone-bundle --no-tags
+
+      - name: Prepare repo cache seed
+        id: repo-cache-size
+        if: ${{ inputs.REFRESH_REPO_CACHE || !startsWith(steps.repo-cache-restore.outputs.cache-matched-key, format('repo-seed-v1-{0}-', inputs.MANIFEST_BRANCH)) }}
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/fox"
+          OBJECTS="$ROOT/.repo/project-objects"
+          SEED="$ROOT/.repo-cache-seed/project-objects"
+          LIMIT=4294967296
+          rm -rf "$ROOT/.repo-cache-seed"
+          mkdir -p "$SEED"
+          find "$OBJECTS" -type d -name '*.git' -prune -print0 \
+            | xargs -0 -r du -sb \
+            | sort -nr > "$RUNNER_TEMP/repo-object-sizes.txt"
+          used=0
+          selected=0
+          while IFS=$'\t' read -r size path; do
+            [ -n "$size" ] || continue
+            if [ "$size" -le "$((LIMIT - used))" ]; then
+              rel="${path#"$OBJECTS"/}"
+              mkdir -p "$SEED/$(dirname "$rel")"
+              cp -al "$path" "$SEED/$rel"
+              used=$((used + size))
+              selected=$((selected + 1))
+            fi
+          done < "$RUNNER_TEMP/repo-object-sizes.txt"
+          echo "Selected $selected Git object stores ($used bytes, max $LIMIT)."
+          if [ "$selected" -gt 0 ]; then
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "save=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save repo sync cache
+        if: ${{ (inputs.REFRESH_REPO_CACHE || !startsWith(steps.repo-cache-restore.outputs.cache-matched-key, format('repo-seed-v1-{0}-', inputs.MANIFEST_BRANCH))) && steps.repo-cache-size.outputs.save == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/fox/.repo-cache-seed
+          key: repo-seed-v1-${{ inputs.MANIFEST_BRANCH }}-${{ github.run_id }}
+
+      - name: Cleanup repo cache seed
+        if: ${{ always() && (inputs.REFRESH_REPO_CACHE || !startsWith(steps.repo-cache-restore.outputs.cache-matched-key, format('repo-seed-v1-{0}-', inputs.MANIFEST_BRANCH))) }}
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/fox/.repo-cache-seed"
+
+      - name: Prune old repo sync caches
+        if: ${{ (inputs.REFRESH_REPO_CACHE || !startsWith(steps.repo-cache-restore.outputs.cache-matched-key, format('repo-seed-v1-{0}-', inputs.MANIFEST_BRANCH))) && steps.repo-cache-size.outputs.save == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PREFIX="repo-seed-v1-${{ inputs.MANIFEST_BRANCH }}-"
+          gh cache list --repo "$GITHUB_REPOSITORY" --key "$PREFIX" --sort created_at --order desc --limit 100 --json id --jq '.[1:][].id' \
+            | while read -r id; do gh cache delete "$id" --repo "$GITHUB_REPOSITORY" || true; done
 
       - name: Install KJ7 recovery device tree
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/fox/device/tecno"
-          rm -rf "$GITHUB_WORKSPACE/fox/device/tecno/kj7"
-          cp -a "$GITHUB_WORKSPACE/device-tree" "$GITHUB_WORKSPACE/fox/device/tecno/kj7"
+          DEST="$GITHUB_WORKSPACE/fox/device/tecno/kj7"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+          git -C "$GITHUB_WORKSPACE/device-tree" ls-files -z \
+            | grep -zv -e '^\.github/' \
+            | tar -C "$GITHUB_WORKSPACE/device-tree" --null -T - -cf - \
+            | tar -C "$DEST" -xf -
+          test -f "$DEST/vendorsetup.sh" || { echo "::error::vendorsetup.sh missing"; exit 1; }
+          test -s "$DEST/recovery.fstab" || { echo "::error::recovery.fstab missing"; exit 1; }
+          test -s "$DEST/prebuilt/dtb.img" || { echo "::error::prebuilt/dtb.img missing"; exit 1; }
+          test "$(find "$DEST/recovery/root/lib/modules" -maxdepth 1 -name '*.ko' | wc -l)" -gt 0 \
+            || { echo "::error::recovery/root/lib/modules has no kernel modules"; exit 1; }
+          ls -la "$DEST"
+
+      - name: Restore ccache
+        id: ccache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-v1-${{ inputs.MANIFEST_BRANCH }}-kj7-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ccache-v1-${{ inputs.MANIFEST_BRANCH }}-kj7-
+
+      - name: Configure ccache
+        run: |
+          set -euo pipefail
+          test -x "$CCACHE_EXEC" || { echo "::error::$CCACHE_EXEC not found"; exit 1; }
+          mkdir -p "$CCACHE_DIR"
+          ccache --version | head -1
+          ccache --set-config=max_size="$CCACHE_MAXSIZE"
+          ccache --zero-stats
+          echo "restored: ${{ steps.ccache-restore.outputs.cache-matched-key || 'none (cold cache)' }}"
+          ccache --show-stats | head -20
 
       - name: Build OrangeFox
         run: |
-          set -euo pipefail
+          set -eo pipefail
           cd "$GITHUB_WORKSPACE/fox"
           export FOX_BUILD_DEVICE=kj7
           export ALLOW_MISSING_DEPENDENCIES=true
           set +u
           source build/envsetup.sh
+          source device/tecno/kj7/vendorsetup.sh
           lunch "${{ inputs.LUNCH_TARGET }}"
-          mka "${{ inputs.BUILD_TARGET }}"
+          mka adbd "${{ inputs.BUILD_TARGET }}" -j$(nproc --all) 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
           set -u
 
-          mkdir -p "$GITHUB_WORKSPACE/out-artifacts"
-          cp -f out/target/product/kj7/vendor_boot.img "$GITHUB_WORKSPACE/out-artifacts/"
-          cp -f out/target/product/kj7/OrangeFox-*.zip "$GITHUB_WORKSPACE/out-artifacts/" 2>/dev/null || true
-          cd "$GITHUB_WORKSPACE/out-artifacts"
+      - name: Show ccache stats
+        if: always()
+        run: |
+          ccache --show-stats || true
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-v1-${{ inputs.MANIFEST_BRANCH }}-kj7-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Prune old ccache entries
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PREFIX="ccache-v1-${{ inputs.MANIFEST_BRANCH }}-kj7-"
+          gh cache list --repo "$GITHUB_REPOSITORY" --key "$PREFIX" --sort created_at --order desc --limit 100 --json id --jq '.[1:][].id' \
+            | while read -r id; do gh cache delete "$id" --repo "$GITHUB_REPOSITORY" || true; done
+
+      - name: Verify and package output
+        id: pkg
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/fox/out/target/product/kj7"
+          IMG="$OUT/vendor_boot.img"
+          test -s "$IMG" || { echo "::error::vendor_boot.img missing or empty"; exit 1; }
+          SIZE=$(stat -c%s "$IMG")
+          MAX_SIZE=67108864
+          echo "vendor_boot.img size: $SIZE bytes (max $MAX_SIZE)"
+          if [ "$SIZE" -gt "$MAX_SIZE" ]; then
+            echo "::error::vendor_boot.img exceeds 64 MiB partition limit ($SIZE > $MAX_SIZE)"
+            exit 1
+          fi
+
+          DATE=$(date -u +%Y%m%d)
+          SHA="${GITHUB_SHA::7}"
+          ART="$GITHUB_WORKSPACE/out-artifacts"
+          mkdir -p "$ART"
+          cp -f "$IMG" "$ART/OrangeFox-kj7-${DATE}-${SHA}-vendor_boot.img"
+          for z in "$OUT"/OrangeFox-*.zip; do
+            [ -f "$z" ] && cp -f "$z" "$ART/" || true
+          done
+          cd "$ART"
           sha256sum * > SHA256SUMS.txt
           ls -lh
+          echo "date=$DATE" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: orangefox-kj7-${{ github.run_number }}
           path: ${{ github.workspace }}/out-artifacts/*
+          retention-days: 14
           if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-kj7-${{ github.run_number }}
+          path: ${{ github.workspace }}/build.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Publish GitHub prerelease
+        if: ${{ inputs.PUBLISH_RELEASE }}
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ github.workspace }}/out-artifacts/*
+          name: OrangeFox kj7 ${{ steps.pkg.outputs.date }}
+          tag_name: kj7-${{ steps.pkg.outputs.date }}-${{ github.run_number }}
+          prerelease: true
+          body: |
+            Unofficial OrangeFox `fox_${{ inputs.MANIFEST_BRANCH }}` build for TECNO Spark 20 Pro+ (`kj7`).
+
+            - Target: `${{ inputs.LUNCH_TARGET }}` / `${{ inputs.BUILD_TARGET }}`
+            - Source: `${{ github.repository }}` @ `${{ steps.pkg.outputs.sha }}` (`${{ github.ref_name }}`)
+            - Flash: `fastboot flash vendor_boot <image>`
+            - Verify checksum with `SHA256SUMS.txt` before flashing.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
