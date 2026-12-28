@@ -162,6 +162,7 @@
 /lib/modules/clk-mt6789-audiosys.ko: /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
 /lib/modules/mtk_disp_notify.ko:
 /lib/modules/mtk_iommu_util.ko:
+/lib/modules/rt_pd_manager.ko: /lib/modules/tcpc_class.ko /lib/modules/pd_dbg_info.ko
 /lib/modules/rtc-mt6397.ko:
 /lib/modules/clk-mt6789-i2c.ko: /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
 /lib/modules/phy-generic.ko:

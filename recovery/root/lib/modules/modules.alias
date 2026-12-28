@@ -1567,6 +1567,8 @@ alias of:N*T*Cmediatek,mt6298-md-cooler md_cooling_all
 alias of:N*T*Cmediatek,mt6298-md-coolerC* md_cooling_all
 alias of:N*T*Cmediatek,mkp-drv mkp
 alias of:N*T*Cmediatek,mkp-drvC* mkp
+alias of:N*T*Cmediatek,rt-pd-manager rt_pd_manager
+alias of:N*T*Cmediatek,rt-pd-managerC* rt_pd_manager
 alias of:N*T*Cmediatek,mt6323-rtc rtc_mt6397
 alias of:N*T*Cmediatek,mt6323-rtcC* rtc_mt6397
 alias of:N*T*Cmediatek,mt6357-rtc rtc_mt6397

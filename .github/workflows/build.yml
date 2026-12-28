@@ -199,6 +199,18 @@ jobs:
           test -s "$DEST/prebuilt/dtb.img" || { echo "::error::prebuilt/dtb.img missing"; exit 1; }
           test "$(find "$DEST/recovery/root/lib/modules" -maxdepth 1 -name '*.ko' | wc -l)" -gt 0 \
             || { echo "::error::recovery/root/lib/modules has no kernel modules"; exit 1; }
+          python3 - "$DEST/recovery/root/lib/modules" <<'PY'
+          import sys
+          from pathlib import Path
+          d = Path(sys.argv[1])
+          deps = {Path(l.split(":", 1)[0].strip()).name for l in (d / "modules.dep").read_text().splitlines() if ":" in l}
+          for list_name in ("modules.load", "modules.load.recovery"):
+              for m in (l.strip() for l in (d / list_name).read_text().splitlines() if l.strip()):
+                  if not (d / m).exists():
+                      sys.exit(f"::error::{m} in {list_name} missing .ko file")
+                  if m not in deps:
+                      sys.exit(f"::error::{m} in {list_name} missing from modules.dep")
+          PY
           ls -la "$DEST"
 
       - name: Restore ccache
