@@ -1,0 +1,90 @@
+name: Build OrangeFox
+
+on:
+  workflow_dispatch:
+    inputs:
+      MANIFEST_BRANCH:
+        description: 'OrangeFox sync branch'
+        required: true
+        default: '16.0'
+        type: choice
+        options:
+          - '16.0'
+      LUNCH_TARGET:
+        description: 'Lunch target'
+        required: true
+        default: 'twrp_kj7-bp2a-eng'
+      BUILD_TARGET:
+        description: 'Build target'
+        required: true
+        default: 'vendorbootimage'
+
+jobs:
+  build:
+    name: build-kj7
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: device-tree
+
+      - name: Free disk space
+        uses: rokibhasansagar/slimhub_actions@main
+
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            bc binutils bison build-essential ccache cpio curl flex gawk git gnupg gperf \
+            libcap-dev libelf-dev libexpat1-dev libncurses6 libncurses-dev libssl-dev \
+            libxml2-utils lz4 lzop patch patchelf pkg-config python3 python-is-python3 \
+            rsync squashfs-tools tar unzip xsltproc zip zlib1g-dev zstd
+          sudo curl -fsSL -o /usr/local/bin/repo https://storage.googleapis.com/git-repo-downloads/repo
+          sudo chmod a+rx /usr/local/bin/repo
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Sync OrangeFox sources
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/fox_sync" "$GITHUB_WORKSPACE/fox"
+          git clone --depth=1 --single-branch https://gitlab.com/OrangeFox/sync.git "$GITHUB_WORKSPACE/fox_sync/sync"
+          cd "$GITHUB_WORKSPACE/fox_sync/sync"
+          ./orangefox_sync.sh --branch "${{ inputs.MANIFEST_BRANCH }}" --path "$GITHUB_WORKSPACE/fox"
+
+      - name: Install KJ7 recovery device tree
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/fox/device/tecno"
+          rm -rf "$GITHUB_WORKSPACE/fox/device/tecno/kj7"
+          cp -a "$GITHUB_WORKSPACE/device-tree" "$GITHUB_WORKSPACE/fox/device/tecno/kj7"
+
+      - name: Build OrangeFox
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/fox"
+          export FOX_BUILD_DEVICE=kj7
+          export ALLOW_MISSING_DEPENDENCIES=true
+          set +u
+          source build/envsetup.sh
+          lunch "${{ inputs.LUNCH_TARGET }}"
+          mka "${{ inputs.BUILD_TARGET }}"
+          set -u
+
+          mkdir -p "$GITHUB_WORKSPACE/out-artifacts"
+          cp -f out/target/product/kj7/vendor_boot.img "$GITHUB_WORKSPACE/out-artifacts/"
+          cp -f out/target/product/kj7/OrangeFox-*.zip "$GITHUB_WORKSPACE/out-artifacts/" 2>/dev/null || true
+          cd "$GITHUB_WORKSPACE/out-artifacts"
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: orangefox-kj7-${{ github.run_number }}
+          path: ${{ github.workspace }}/out-artifacts/*
+          if-no-files-found: error

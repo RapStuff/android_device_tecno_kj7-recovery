@@ -1,0 +1,39 @@
+# TWRP / OrangeFox flags for TECNO KJ7 (MT6789, kernel 6.12)
+# mount point       fs      device                                  flags
+
+# Core boot / recovery / verified boot partitions
+/boot               emmc    /dev/block/by-name/boot                 flags=display=Boot;slotselect;backup;flashimg
+/init_boot          emmc    /dev/block/by-name/init_boot            flags=display=Init_Boot;slotselect;backup;flashimg
+/vendor_boot        emmc    /dev/block/by-name/vendor_boot          flags=display=Vendor_Boot;slotselect;backup;flashimg
+/dtbo               emmc    /dev/block/by-name/dtbo                 flags=display=DTBO;slotselect;backup;flashimg
+/lk                 emmc    /dev/block/by-name/lk                   flags=display=LK;slotselect;backup;flashimg
+/vbmeta             emmc    /dev/block/by-name/vbmeta               flags=display=VBMeta;backup;flashimg
+/vbmeta_system      emmc    /dev/block/by-name/vbmeta_system        flags=display=VBMeta_System;slotselect;backup;flashimg
+/vbmeta_vendor      emmc    /dev/block/by-name/vbmeta_vendor        flags=display=VBMeta_Vendor;slotselect;backup;flashimg
+
+# System metadata / misc
+/metadata           ext4    /dev/block/by-name/metadata             flags=display=Metadata;backup
+/misc               emmc    /dev/block/by-name/misc                 flags=display=Misc;backup
+
+# Sensitive / calibration data
+/nvcfg              ext4    /dev/block/by-name/nvcfg                flags=display=NVCFG;backup
+/nvdata             ext4    /dev/block/by-name/nvdata               flags=display=NVData;backup
+/nvram              emmc    /dev/block/by-name/nvram                flags=display=NVRAM;backup
+/persist_image      emmc    /dev/block/by-name/persist              flags=display=Persist;backup;flashimg
+/persistent         emmc    /dev/block/by-name/frp                  flags=display=FRP;backup
+/protect_f          ext4    /dev/block/by-name/protect1             flags=display=Protect_F;backup
+/protect_s          ext4    /dev/block/by-name/protect2             flags=display=Protect_S;backup
+
+# MediaTek firmware / debug partitions
+/logo               emmc    /dev/block/by-name/logo                 flags=display=Logo;slotselect;backup;flashimg
+/expdb              emmc    /dev/block/by-name/expdb                flags=display=ExpDB
+/seccfg             emmc    /dev/block/by-name/seccfg               flags=display=SecCfg
+/tee1               emmc    /dev/block/by-name/tee1                 flags=display=TEE1;backup
+/tee2               emmc    /dev/block/by-name/tee2                 flags=display=TEE2;backup
+/scp1               emmc    /dev/block/by-name/scp1                 flags=display=SCP1;backup
+/scp2               emmc    /dev/block/by-name/scp2                 flags=display=SCP2;backup
+/md1img             emmc    /dev/block/by-name/md1img               flags=display=Modem;backup
+
+# Removable storage
+/external_sd        auto    /dev/block/mmcblk0p1 /dev/block/mmcblk0 flags=display=MicroSD;storage;wipeingui;removable
+/usb-otg            auto    /dev/block/sdg1 /dev/block/sdg          flags=display=USB-OTG;storage;wipeingui;removable
