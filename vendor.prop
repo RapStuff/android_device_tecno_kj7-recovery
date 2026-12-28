@@ -1,6 +1,17 @@
-# Gatekeeper
-ro.hardware.gatekeeper=trustonic
+# Virtual A/B (kernel 6.12 snapuserd)
+ro.virtual_ab.io_uring.enabled=false
 
-# TEE
+# Platform / Storage
+ro.vendor.mediatek.platform=MT6789
+ro.vendor.mtk_f2fs_enable=1
+
+# USB
+vendor.usb.controller=musb-hdrc
+
+# Gatekeeper / TEE
+ro.hardware.gatekeeper=trustonic
+ro.hardware.kmsetkey=trustonic
+ro.hardware.paytrigger=trustonic
+ro.mtk_key_manager_support=1
 ro.vendor.mtk_tee_gp_support=1
 ro.vendor.mtk_trustonic_tee_support=1

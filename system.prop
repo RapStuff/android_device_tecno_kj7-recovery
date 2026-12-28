@@ -1,3 +1,7 @@
+# Device
+ro.product.marketname=TECNO SPARK 20 Pro+
+ro.sf.lcd_density=480
+
 # Fstab
 ro.postinstall.fstab.prefix=/system
 

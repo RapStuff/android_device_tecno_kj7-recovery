@@ -12,6 +12,8 @@ on fs
     symlink /dev/block/platform/soc/11270000.ufshci /dev/block/bootdevice
 
 on post-fs
+    symlink /dev/block/by-name/lk1 /dev/block/by-name/bootloader1
+    symlink /dev/block/by-name/lk2 /dev/block/by-name/bootloader2
     setprop crypto.ready 1
 
 on boot
