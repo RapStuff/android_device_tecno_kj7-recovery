@@ -30,7 +30,8 @@ ALLOW_MISSING_DEPENDENCIES := true
 # Kernel / vendor_boot v4 (pure GKI kernel lives in boot, generic ramdisk in init_boot)
 TARGET_NO_KERNEL := true
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
-BOARD_RAMDISK_USE_LZ4 := true
+# Use GZIP (default in core/Makefile; CONFIG_RD_GZIP=y in KJ7 6.12 GKI kernel)
+# so the full OrangeFox fox_16.0 + 6.12 module ramdisk fits in 64 MiB vendor_boot.
 BOARD_KERNEL_SEPARATED_DTBO := true
 TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb.img
 

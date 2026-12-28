@@ -12,7 +12,7 @@ Device tree for building OrangeFox Recovery `fox_16.0` (R12.0, Android 16 / `bp2
 | Display | 1080x2436 AMOLED, 120 Hz (`rm69220` / `nt37703a`) |
 | Touch | `focaltech_ft3683g` / `gt9916_common` |
 | Kernel | Prebuilt GKI `6.12.121-android16-7-4k` (lives in `boot`, ramdisk in `init_boot`) |
-| Recovery partition | `vendor_boot` v4 (LZ4 legacy ramdisk, 64 MiB) |
+| Recovery partition | `vendor_boot` v4 (GZIP ramdisk, 64 MiB) |
 | Partition layout | Virtual A/B with dynamic partitions (`super`) |
 | Encryption stack | Trustonic MobiCore TEE, AIDL KeyMint V1, HIDL Gatekeeper 1.0 |
 
@@ -28,7 +28,7 @@ Device tree for building OrangeFox Recovery `fox_16.0` (R12.0, Android 16 / `bp2
 - Recovery fstab (`recovery.fstab`) and `recovery/root/system/etc/twrp.flags` covering `boot`, `init_boot`, `vendor_boot`, `dtbo`, `lk`, `vbmeta`, and Transsion dynamic partitions
 - Split `system.prop` and `vendor.prop` plus `recovery/root/vendor/etc/ueventd.rc` matching standard TWRP/OrangeFox layout
 
-Because OrangeFox `fox_16.0` is natively based on Android 16 (`bp2a`), it supports LZ4 legacy ramdisks, `libcxx`/`libbinder_ndk` APIs, and HIDL Gatekeeper 1.0 with AIDL KeyMint V1 without the Android 14 backport patches used by older trees.
+Because OrangeFox `fox_16.0` is natively based on Android 16 (`bp2a`), it supports the required `libcxx`/`libbinder_ndk` APIs and HIDL Gatekeeper 1.0 with AIDL KeyMint V1 without the Android 14 backport patches used by older trees. The vendor ramdisk uses GZIP (`CONFIG_RD_GZIP=y` in the KJ7 6.12 GKI kernel) so the full recovery and 6.12 modules fit within the 64 MiB `vendor_boot` partition.
 
 ## Building locally
 
