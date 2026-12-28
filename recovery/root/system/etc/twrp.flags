@@ -7,7 +7,7 @@
 /vendor_boot        emmc    /dev/block/by-name/vendor_boot          flags=display=Vendor_Boot;slotselect;backup;flashimg
 /dtbo               emmc    /dev/block/by-name/dtbo                 flags=display=DTBO;slotselect;backup;flashimg
 /lk                 emmc    /dev/block/by-name/lk                   flags=display=LK;slotselect;backup;flashimg
-/vbmeta             emmc    /dev/block/by-name/vbmeta               flags=display=VBMeta;backup;flashimg
+/vbmeta             emmc    /dev/block/by-name/vbmeta               flags=display=VBMeta;slotselect;backup;flashimg
 /vbmeta_system      emmc    /dev/block/by-name/vbmeta_system        flags=display=VBMeta_System;slotselect;backup;flashimg
 /vbmeta_vendor      emmc    /dev/block/by-name/vbmeta_vendor        flags=display=VBMeta_Vendor;slotselect;backup;flashimg
 

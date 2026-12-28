@@ -1,5 +1,5 @@
 # Start Trustonic MobiCore daemon with only the .drbin drivers bundled in recovery ramdisk
-service mobicore /vendor/bin/mcDriverDaemon --sfs-reformat --P1 /mnt/vendor/persist/mcRegistry \
+service mobicore /vendor/bin/mcDriverDaemon --P1 /mnt/vendor/persist/mcRegistry \
     -r /vendor/app/mcRegistry/020f0000000000000000000000000000.drbin \
     -r /vendor/app/mcRegistry/033c0000000000000000000000000000.drbin \
     -r /vendor/app/mcRegistry/05070000000000000000000000000000.drbin \
@@ -18,6 +18,10 @@ service mobicore /vendor/bin/mcDriverDaemon --sfs-reformat --P1 /mnt/vendor/pers
 
 on init
     mkdir /mnt/vendor/persist 0771 system system
+
+on fs
+    wait /dev/block/by-name/persist
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist noatime nosuid nodev
 
 on post-fs
     chown system system /mnt/vendor/persist
