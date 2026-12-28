@@ -74,10 +74,33 @@ service vendor.keymint-trustonic /vendor/bin/hw/android.hardware.security.keymin
     disabled
     seclabel u:r:recovery:s0
 
-on property:twrp.storage.ready=1 && property:ro.vendor.trustonic.ready=true
+on property:crypto.ready=1
+    start mobicore
+    start vendor.keymint-trustonic
     start tee-1-1
     start vendor.gatekeeper-1-0
-    start vendor.keymint-trustonic
+
+on property:hwservicemanager.ready=true && property:crypto.ready=1
+    start tee-1-1
+    start vendor.gatekeeper-1-0
+
+on property:ro.crypto.state=unsupported
+    stop mobicore
+    stop tee-1-1
+    stop vendor.gatekeeper-1-0
+    stop vendor.keymint-trustonic
+
+on property:ro.crypto.state=unencrypted
+    stop mobicore
+    stop tee-1-1
+    stop vendor.gatekeeper-1-0
+    stop vendor.keymint-trustonic
+
+on property:twrp.all.users.decrypted=true
+    stop mobicore
+    stop tee-1-1
+    stop vendor.gatekeeper-1-0
+    stop vendor.keymint-trustonic
 
 on property:servicemanager.ready=true
     setprop sys.boot_completed 1

@@ -32,7 +32,7 @@ on post-fs
 on post-fs-data
     mkdir /data/vendor/key_provisioning 0771 system system
 
-on property:twrp.storage.ready=1
+on property:crypto.ready=1
     start mobicore
 
 on property:ro.crypto.state=unencrypted

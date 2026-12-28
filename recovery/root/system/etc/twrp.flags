@@ -28,11 +28,9 @@
 /logo               emmc    /dev/block/by-name/logo                 flags=display=Logo;slotselect;backup;flashimg
 /expdb              emmc    /dev/block/by-name/expdb                flags=display=ExpDB
 /seccfg             emmc    /dev/block/by-name/seccfg               flags=display=SecCfg
-/tee1               emmc    /dev/block/by-name/tee1                 flags=display=TEE1;backup
-/tee2               emmc    /dev/block/by-name/tee2                 flags=display=TEE2;backup
-/scp1               emmc    /dev/block/by-name/scp1                 flags=display=SCP1;backup
-/scp2               emmc    /dev/block/by-name/scp2                 flags=display=SCP2;backup
-/md1img             emmc    /dev/block/by-name/md1img               flags=display=Modem;backup
+/tee                emmc    /dev/block/by-name/tee                  flags=display=TEE;slotselect;backup
+/scp                emmc    /dev/block/by-name/scp                  flags=display=SCP;slotselect;backup
+/md1img             emmc    /dev/block/by-name/md1img               flags=display=Modem;slotselect;backup
 
 # Removable storage
 /external_sd        auto    /dev/block/mmcblk0p1 /dev/block/mmcblk0 flags=display=MicroSD;storage;wipeingui;removable

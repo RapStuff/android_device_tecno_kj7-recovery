@@ -23,6 +23,8 @@ TARGET_NO_BOOTLOADER := true
 # Build rules
 BUILD_BROKEN_DUP_RULES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
+BUILD_BROKEN_USES_NETWORK := true
 ALLOW_MISSING_DEPENDENCIES := true
 
 # Kernel / vendor_boot v4 (pure GKI kernel lives in boot, generic ramdisk in init_boot)
@@ -36,18 +38,15 @@ BOARD_BOOT_HEADER_VERSION := 4
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_CMDLINE := bootopt=64S3,32N2,64N2
-BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2
 
 BOARD_MKBOOTIMG_ARGS := \
     --header_version $(BOARD_BOOT_HEADER_VERSION) \
-    --pagesize $(BOARD_KERNEL_PAGESIZE) \
     --board "" \
     --kernel_offset 0x40000000 \
     --ramdisk_offset 0x66f00000 \
     --tags_offset 0x47c80000 \
     --dtb_offset 0x47c80000 \
-    --dtb $(TARGET_PREBUILT_DTB) \
-    --vendor_cmdline "$(BOARD_VENDOR_CMDLINE)"
+    --dtb $(TARGET_PREBUILT_DTB)
 
 # AVB
 BOARD_AVB_ENABLE := true
@@ -144,6 +143,9 @@ BOARD_RECOVERY_IMAGE_PREPARE += \
     ln -sf libSoftGatekeeper.so $(TARGET_RECOVERY_ROOT_OUT)/vendor/lib64/hw/gatekeeper.default.so;
 
 # Display & Battery
+TARGET_SCREEN_WIDTH := 1080
+TARGET_SCREEN_HEIGHT := 2436
+TARGET_SCREEN_DENSITY := 480
 TW_THEME := portrait_hdpi
 TW_FRAMERATE := 120
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
@@ -181,6 +183,8 @@ OF_DEFAULT_KEYMASTER_VERSION := 4.1
 OF_WIPE_METADATA_AFTER_DATAFORMAT := 1
 OF_LOOP_DEVICE_ERRORS_TO_LOG := 1
 OF_USE_AIDL_BOOT_CONTROL := 1
+OF_VAB_ORS_WIPE_DATA_IS_FORMAT := 1
+OF_FORCE_DATA_FORMAT_F2FS := 1
 OF_SUPPORT_VBMETA_AVB2_PATCHING := 1
 OF_USE_GREEN_LED := 0
 OF_FLASHLIGHT_ENABLE := 0
