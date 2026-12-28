@@ -120,6 +120,7 @@ TARGET_RECOVERY_DEVICE_MODULES += \
     libgatekeeper \
     android.hidl.allocator@1.0 \
     android.hidl.memory@1.0 \
+    android.hidl.memory.token@1.0 \
     libhidlmemory \
     android.hardware.security.keymint-V1-ndk \
     android.hardware.security.rkp-V1-ndk \
@@ -130,6 +131,7 @@ RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libgatekeeper.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hidl.allocator@1.0.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hidl.memory@1.0.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.hidl.memory.token@1.0.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/libhidlmemory.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.keymint-V1-ndk.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.rkp-V1-ndk.so \
@@ -152,6 +154,7 @@ TW_FRAMERATE := 120
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_MAX_BRIGHTNESS := 511
 TW_DEFAULT_BRIGHTNESS := 256
+TW_CUSTOM_CPU_TEMP_PATH := "/sys/devices/virtual/thermal/thermal_zone14/temp"
 TW_USE_LEGACY_BATTERY_SERVICES := true
 
 # Tools

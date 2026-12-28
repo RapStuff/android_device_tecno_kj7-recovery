@@ -29,6 +29,8 @@ service mtk.plpath.utils.link /system/bin/mtk_plpath_utils
     seclabel u:r:recovery:s0
 
 service tee-1-1 /vendor/bin/hw/vendor.trustonic.tee@1.1-service
+    interface vendor.trustonic.tee@1.1::ITee default
+    interface vendor.trustonic.tee.tui@1.0::ITui default
     class hal
     user system
     group system
@@ -36,6 +38,7 @@ service tee-1-1 /vendor/bin/hw/vendor.trustonic.tee@1.1-service
     seclabel u:r:recovery:s0
 
 service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
     class hal
     user system
     group system
@@ -43,6 +46,9 @@ service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-ser
     seclabel u:r:recovery:s0
 
 service vendor.keymint-trustonic /vendor/bin/hw/android.hardware.security.keymint-service.trustonic
+    interface aidl android.hardware.security.keymint.IKeyMintDevice/default
+    interface aidl android.hardware.security.sharedsecret.ISharedSecret/default
+    interface aidl android.hardware.security.secureclock.ISecureClock/default
     class early_hal
     user system
     group system

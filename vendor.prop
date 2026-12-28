@@ -1,5 +1,6 @@
 # Virtual A/B (kernel 6.12 snapuserd)
 ro.virtual_ab.io_uring.enabled=false
+ro.virtual_ab.batch_writes=true
 
 # Platform / Storage
 ro.vendor.mediatek.platform=MT6789
