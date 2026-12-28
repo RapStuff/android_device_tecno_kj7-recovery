@@ -16,7 +16,7 @@ static void property_override(const string& prop, const string& value) {
 }
 
 void vendor_load_properties() {
-    const string prop_partitions[] = {"", "system.", "vendor.", "odm."};
+    const string prop_partitions[] = {"", "system.", "system_ext.", "product.", "vendor.", "odm."};
     for (const string& prop : prop_partitions) {
         property_override("ro.product." + prop + "brand", "TECNO");
         property_override("ro.product." + prop + "name", "KJ7-OP");

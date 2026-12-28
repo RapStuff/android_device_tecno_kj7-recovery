@@ -27,7 +27,4 @@ tr_preload                      /tr_preload     auto    ro                      
 /dev/block/by-name/misc         /misc           emmc    defaults                                                                                                                            defaults
 
 # Transsion partition
-/dev/block/by-name/tranfs       /tranfs         ext4    noatime,nosuid,nodev,noauto_da_alloc,discard                                                                                        wait,check,formattable,nofail
-
-# External storage
-/devices/platform/soc/mt_usb*           /usbotg     auto    nosuid,nodev    wait,voldmanaged=usbotg:auto
+/dev/block/by-name/tranfs       /tranfs         ext4    noatime,nosuid,nodev,noauto_da_alloc,discard                                                                                        wait,check,formattable
