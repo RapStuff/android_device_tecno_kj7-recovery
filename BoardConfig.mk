@@ -119,6 +119,7 @@ TARGET_RECOVERY_DEVICE_MODULES += \
     strace \
     libgatekeeper \
     android.hidl.allocator@1.0 \
+    android.hidl.memory@1.0 \
     libhidlmemory \
     android.hardware.security.keymint-V1-ndk \
     android.hardware.security.rkp-V1-ndk \
@@ -132,17 +133,24 @@ RECOVERY_BINARY_SOURCE_FILES += \
 RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libgatekeeper.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hidl.allocator@1.0.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.hidl.memory@1.0.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/libhidlmemory.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.keymint-V1-ndk.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.rkp-V1-ndk.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.secureclock-V1-ndk.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.sharedsecret-V1-ndk.so
 
-# Ensure Gatekeeper hw module symlinks stay intact inside recovery root
+# Ensure Gatekeeper symlinks, clean VINTF framework manifest, and recovery SELinux label for boot HAL
 BOARD_RECOVERY_IMAGE_PREPARE += \
     mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/vendor/lib64/hw; \
     ln -sf libMcGatekeeper.so $(TARGET_RECOVERY_ROOT_OUT)/vendor/lib64/hw/gatekeeper.trustonic.so; \
-    ln -sf libSoftGatekeeper.so $(TARGET_RECOVERY_ROOT_OUT)/vendor/lib64/hw/gatekeeper.default.so;
+    ln -sf libSoftGatekeeper.so $(TARGET_RECOVERY_ROOT_OUT)/vendor/lib64/hw/gatekeeper.default.so; \
+    rm -f $(TARGET_RECOVERY_ROOT_OUT)/system/etc/vintf/manifest/android.hardware.health-service.example.xml \
+          $(TARGET_RECOVERY_ROOT_OUT)/system/etc/vintf/manifest/android.hardware.boot-service.default.xml; \
+    if [ -f $(TARGET_RECOVERY_ROOT_OUT)/system/etc/init/android.hardware.boot-service.default_recovery.rc ]; then \
+        sed -i 's/seclabel u:r:hal_bootctl_default:s0/seclabel u:r:recovery:s0/g' \
+            $(TARGET_RECOVERY_ROOT_OUT)/system/etc/init/android.hardware.boot-service.default_recovery.rc; \
+    fi;
 
 # Display & Battery
 TARGET_SCREEN_WIDTH := 1080
