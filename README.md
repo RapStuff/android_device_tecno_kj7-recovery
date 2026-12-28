@@ -46,8 +46,9 @@ Place this repository (`RapStuff/android_device_tecno_kj7-recovery`) at `~/fox_1
 cd ~/fox_16.0
 export FOX_BUILD_DEVICE=kj7
 source build/envsetup.sh
+source device/tecno/kj7/vendorsetup.sh
 lunch twrp_kj7-bp2a-eng
-mka vendorbootimage
+mka adbd vendorbootimage
 ```
 
 ## Flashing

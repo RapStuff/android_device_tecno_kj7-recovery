@@ -5,3 +5,4 @@ service vendor.health-default /system/bin/hw/android.hardware.health-service.exa
     capabilities WAKE_ALARM BLOCK_SUSPEND
     file /dev/kmsg w
     seclabel u:r:recovery:s0
+    interface aidl android.hardware.health.IHealth/default
