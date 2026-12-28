@@ -117,8 +117,6 @@ BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 
 TARGET_RECOVERY_DEVICE_MODULES += \
     libinit_kj7 \
-    debuggerd \
-    strace \
     libgatekeeper \
     android.hidl.allocator@1.0 \
     android.hidl.memory@1.0 \
@@ -127,10 +125,6 @@ TARGET_RECOVERY_DEVICE_MODULES += \
     android.hardware.security.rkp-V1-ndk \
     android.hardware.security.secureclock-V1-ndk \
     android.hardware.security.sharedsecret-V1-ndk
-
-RECOVERY_BINARY_SOURCE_FILES += \
-    $(TARGET_OUT_EXECUTABLES)/debuggerd \
-    $(TARGET_OUT_EXECUTABLES)/strace
 
 RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libgatekeeper.so \
