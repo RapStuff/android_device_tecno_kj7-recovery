@@ -17,5 +17,6 @@
 
 # Vibrator (regulator-vibrator transient trigger)
 /sys/class/leds/vibrator       trigger     0664  system  system
+/sys/class/leds/vibrator       state       0664  system  system
 /sys/class/leds/vibrator       duration    0664  system  system
 /sys/class/leds/vibrator       activate    0664  system  system

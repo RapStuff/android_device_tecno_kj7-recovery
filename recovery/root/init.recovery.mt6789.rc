@@ -17,6 +17,7 @@ on post-fs
 on boot
     setprop sys.usb.config adb
     write /sys/class/leds/vibrator/trigger "transient"
+    write /sys/class/leds/vibrator/state 1
     start mtk.plpath.utils.link
     start vendor.health-default
 
