@@ -25,7 +25,8 @@ Device tree for building OrangeFox Recovery `fox_16.0` (R12.0, Android 16 / `bp2
 - `mtk_plpath_utils` for UFS/eMMC preloader dm-linear mapping
 - `libinit_kj7` for device identity properties
 - ConfigFS USB gadget rules for ADB, sideload, fastbootd, MTP, and mass storage
-- Recovery fstab and `twrp.flags` covering `boot`, `init_boot`, `vendor_boot`, `dtbo`, `lk`, `vbmeta`, and Transsion dynamic partitions
+- Recovery fstab (`recovery.fstab`) and `recovery/root/system/etc/twrp.flags` covering `boot`, `init_boot`, `vendor_boot`, `dtbo`, `lk`, `vbmeta`, and Transsion dynamic partitions
+- Split `system.prop` and `vendor.prop` plus `recovery/root/vendor/etc/ueventd.rc` matching standard TWRP/OrangeFox layout
 
 Because OrangeFox `fox_16.0` is natively based on Android 16 (`bp2a`), it supports LZ4 legacy ramdisks, `libcxx`/`libbinder_ndk` APIs, and HIDL Gatekeeper 1.0 with AIDL KeyMint V1 without the Android 14 backport patches used by older trees.
 
@@ -39,7 +40,7 @@ cd ~/OrangeFox_sync/sync
 ./orangefox_sync.sh --branch 16.0 --path ~/fox_16.0
 ```
 
-Place this repository at `~/fox_16.0/device/tecno/kj7`, then build:
+Place this repository (`RapStuff/android_device_tecno_kj7-recovery`) at `~/fox_16.0/device/tecno/kj7`, then build:
 
 ```sh
 cd ~/fox_16.0
