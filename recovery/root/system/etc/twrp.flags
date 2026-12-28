@@ -33,5 +33,4 @@
 /md1img             emmc    /dev/block/by-name/md1img               flags=display=Modem;slotselect;backup
 
 # Removable storage
-/external_sd        auto    /dev/block/mmcblk0p1 /dev/block/mmcblk0 flags=display=MicroSD;storage;wipeingui;removable
-/usb-otg            auto    /dev/block/sdg1 /dev/block/sdg          flags=display=USB-OTG;storage;wipeingui;removable
+/usb-otg            auto    /dev/block/sdd1 /dev/block/sdd          flags=display=USB-OTG;storage;wipeingui;removable

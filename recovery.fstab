@@ -26,10 +26,8 @@ tr_preload                      /tr_preload     auto    ro                      
 # Required by update_engine to resolve boot device path
 /dev/block/by-name/misc         /misc           emmc    defaults                                                                                                                            defaults
 
-# Transsion cache partition
-/dev/block/by-name/tranfs       /cache          ext4    noatime,nosuid,nodev,discard                                                                                                        wait,check,formattable
+# Transsion partition
+/dev/block/by-name/tranfs       /tranfs         ext4    noatime,nosuid,nodev,noauto_da_alloc,discard                                                                                        wait,check,formattable,nofail
 
 # External storage
-/devices/platform/soc/11240000.mmc*     /sdcard1    auto    nosuid,nodev    wait,voldmanaged=sdcard1:auto
-/devices/platform/soc/soc:odm/11230000.msdc* /sdcard1 auto  nosuid,nodev    wait,voldmanaged=sdcard1:auto
 /devices/platform/soc/mt_usb*           /usbotg     auto    nosuid,nodev    wait,voldmanaged=usbotg:auto

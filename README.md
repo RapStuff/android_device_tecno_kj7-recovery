@@ -60,7 +60,6 @@ fastboot flash vendor_boot vendor_boot.img
 
 ## Notes
 
-- This tree has not been compile-tested yet in a full `fox_16.0` checkout.
 - The kernel modules in `recovery/root/lib/modules/` target `vermagic: 6.12.121-android16-7-4k SMP preempt mod_unload modversions aarch64`. Update them if your ROM ships a different kernel release.
 
 ## Credits
