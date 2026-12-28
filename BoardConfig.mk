@@ -140,8 +140,9 @@ RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.secureclock-V1-ndk.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.sharedsecret-V1-ndk.so
 
-# Remove misplaced type="device" VINTF fragments installed into /system by recovery HAL modules
+# Install AOSP task_profiles.json into recovery and remove misplaced device VINTF fragments from /system
 BOARD_RECOVERY_IMAGE_PREPARE += \
+    cp -f system/core/libprocessgroup/profiles/task_profiles.json $(TARGET_RECOVERY_ROOT_OUT)/system/etc/task_profiles.json; \
     rm -f $(TARGET_RECOVERY_ROOT_OUT)/system/etc/vintf/manifest/android.hardware.health-service.example.xml \
           $(TARGET_RECOVERY_ROOT_OUT)/system/etc/vintf/manifest/android.hardware.boot-service.default.xml;
 
