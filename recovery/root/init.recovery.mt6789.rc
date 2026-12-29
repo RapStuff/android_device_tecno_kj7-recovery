@@ -20,8 +20,17 @@ on boot
     write /sys/class/leds/vibrator/state 1
     start mtk.plpath.utils.link
     start vendor.health-default
+    start kj7.backlight.sync
 
 service mtk.plpath.utils.link /system/bin/mtk_plpath_utils
+    class main
+    user root
+    group root system
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
+service kj7.backlight.sync /system/bin/sh /system/bin/kj7_backlight_sync.sh
     class main
     user root
     group root system
