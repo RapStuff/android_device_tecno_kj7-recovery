@@ -1,3 +1,7 @@
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # Device
 ro.product.marketname=TECNO SPARK 20 Pro+
 ro.sf.lcd_density=480
@@ -10,6 +14,7 @@ ro.sys.usb.storage.type=mtp
 
 # Crypto
 ro.crypto.volume.filenames_mode=aes-256-cts
+keymaster_ver=4.1
 
 # Virtual A/B & Dynamic Partitions
 ro.virtual_ab.enabled=true
@@ -17,5 +22,3 @@ ro.boot.dynamic_partitions=true
 
 # ADB
 ro.adb.secure=0
-
-keymaster_ver=4.1

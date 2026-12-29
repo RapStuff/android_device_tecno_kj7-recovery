@@ -25,9 +25,10 @@ Device tree for building OrangeFox Recovery `fox_16.0` (R12.0, Android 16 / `bp2
 - `mtk_plpath_utils` for UFS/eMMC preloader dm-linear mapping
 - `libinit_kj7` for device identity properties
 - ConfigFS USB gadget rules for ADB, sideload, fastbootd, MTP, and mass storage
-- Recovery fstab (`recovery.fstab`) and `recovery/root/system/etc/twrp.flags` covering `boot`, `init_boot`, `vendor_boot`, `dtbo`, `lk`, `vbmeta`, metadata, persist, TranFS (backup-only), and USB-OTG
+- Recovery fstab (`recovery/root/system/etc/recovery.fstab`) and `recovery/root/system/etc/twrp.flags` covering `boot`, `init_boot`, `vendor_boot`, `dtbo`, `lk`, `vbmeta`, metadata, persist, TranFS (backup-only), and USB-OTG
+- Standard OrangeFox configuration split between `fox_kj7.mk` (`OF_*` build vars) and `vendorsetup.sh` (`FOX_*` shell exports)
 - Split `system.prop` and `vendor.prop` plus `recovery/root/vendor/etc/ueventd.rc` matching standard TWRP/OrangeFox layout
-- `TW_NO_SCREEN_BLANK := true` with `FOX_NO_BLANK_DT2W=1` for reliable MediaTek DRM wake/DT2W, and default `/sdcard/Fox` storage for persistent settings and themes
+- `TW_NO_SCREEN_BLANK := true` with `FOX_NO_BLANK_DT2W=1` for reliable MediaTek DRM wake/DT2W, `0..255` normal AMOLED backlight scale (`TW_DEFAULT_BRIGHTNESS := 128`) with `kj7_backlight_sync.sh` after DRM CRTC bind, and default `/sdcard/Fox` storage for persistent settings and themes
 
 Because OrangeFox `fox_16.0` is natively based on Android 16 (`bp2a`), it supports the required `libcxx`/`libbinder_ndk` APIs and HIDL Gatekeeper 1.0 with AIDL KeyMint V1 without the Android 14 backport patches used by older trees. The vendor ramdisk uses GZIP (`CONFIG_RD_GZIP=y` in the KJ7 6.12 GKI kernel) so the full recovery and 6.12 modules fit within the 64 MiB `vendor_boot` partition.
 
@@ -48,7 +49,7 @@ cd ~/fox_16.0
 export FOX_BUILD_DEVICE=kj7
 source build/envsetup.sh
 source device/tecno/kj7/vendorsetup.sh
-lunch twrp_kj7-bp2a-eng   # or fox_kj7-bp2a-eng
+lunch twrp_kj7-bp2a-eng
 mka adbd vendorbootimage
 ```
 

@@ -195,7 +195,7 @@ jobs:
             | tar -C "$GITHUB_WORKSPACE/device-tree" --null -T - -cf - \
             | tar -C "$DEST" -xf -
           test -f "$DEST/vendorsetup.sh" || { echo "::error::vendorsetup.sh missing"; exit 1; }
-          test -s "$DEST/recovery.fstab" || { echo "::error::recovery.fstab missing"; exit 1; }
+          test -s "$DEST/recovery/root/system/etc/recovery.fstab" || { echo "::error::recovery/root/system/etc/recovery.fstab missing"; exit 1; }
           test -s "$DEST/prebuilt/dtb.img" || { echo "::error::prebuilt/dtb.img missing"; exit 1; }
           test "$(find "$DEST/recovery/root/lib/modules" -maxdepth 1 -name '*.ko' | wc -l)" -gt 0 \
             || { echo "::error::recovery/root/lib/modules has no kernel modules"; exit 1; }

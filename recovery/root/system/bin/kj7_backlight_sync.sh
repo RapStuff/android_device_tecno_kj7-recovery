@@ -1,5 +1,7 @@
 #!/system/bin/sh
 #
+# SPDX-License-Identifier: Apache-2.0
+#
 # Wait for the DRM atomic modeset to bind CRTC0 to the DSI encoder, then nudge
 # lcd-backlight by 1 step and restore it so leds_mtk re-sends SET_LCM_CMDQ.
 

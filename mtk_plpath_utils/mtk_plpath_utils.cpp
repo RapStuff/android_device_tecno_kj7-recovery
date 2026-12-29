@@ -1,3 +1,7 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
 #include <fcntl.h>
 #include <sys/types.h>
 #include <unistd.h>

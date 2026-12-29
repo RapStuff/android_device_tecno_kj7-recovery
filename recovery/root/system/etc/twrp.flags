@@ -1,3 +1,7 @@
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # TWRP / OrangeFox flags for TECNO KJ7 (MT6789, kernel 6.12)
 # mount point       fs      device                                  flags
 

@@ -1,16 +1,42 @@
 #
-# SPDX-License-Identifier: Apache-2.0
+# This file is part of the OrangeFox Recovery Project
+# Copyright (C) 2026 The OrangeFox Recovery Project
+# SPDX-License-Identifier: GPL-3.0-only
 #
 
-# Inherit from kj7 device configuration
-$(call inherit-product, device/tecno/kj7/device.mk)
+# OrangeFox maintainer
+OF_MAINTAINER := ErOneSoul
 
-# Inherit common OrangeFox/TWRP configuration
-$(call inherit-product, vendor/twrp/config/common.mk)
+# Screen & UI settings
+OF_SCREEN_H := 2436
+OF_STATUS_H := 108
+OF_STATUS_INDENT_LEFT := 48
+OF_STATUS_INDENT_RIGHT := 48
+OF_CLOCK_POS := 1
+OF_ALLOW_DISABLE_NAVBAR := 0
 
-PRODUCT_NAME := fox_kj7
-PRODUCT_DEVICE := kj7
-PRODUCT_BRAND := TECNO
-PRODUCT_MODEL := TECNO KJ7
-PRODUCT_MANUFACTURER := TECNO
-PRODUCT_GMS_CLIENTID_BASE := android-transsion
+# Partitions & backup
+OF_QUICK_BACKUP_LIST := /boot;/init_boot;/vendor_boot;/dtbo;/data;
+OF_DYNAMIC_FULL_SIZE := 8870707200
+OF_ENABLE_LPTOOLS := 1
+OF_ENABLE_ALL_PARTITION_TOOLS := 1
+OF_VAB_ORS_WIPE_DATA_IS_FORMAT := 1
+OF_USE_AIDL_BOOT_CONTROL := 1
+
+# Crypto & data format
+OF_USE_DMCTL := 1
+OF_DEFAULT_KEYMASTER_VERSION := 4.1
+OF_FORCE_CASEFOLDING := 1
+OF_FORCE_DATA_FORMAT_F2FS := 1
+OF_WIPE_METADATA_AFTER_DATAFORMAT := 1
+OF_UNBIND_SDCARD_F2FS := 1
+OF_BIND_MOUNT_SDCARD_ON_FORMAT := 1
+OF_REFRESH_ENCRYPTION_PROPS_BEFORE_FORMAT := 1
+OF_UNMOUNT_SDCARDS_BEFORE_REBOOT := 1
+
+# Workarounds, AVB & LEDs
+OF_NO_TREBLE_COMPATIBILITY_CHECK := 1
+OF_LOOP_DEVICE_ERRORS_TO_LOG := 1
+OF_SUPPORT_VBMETA_AVB2_PATCHING := 1
+OF_USE_GREEN_LED := 0
+OF_FLASHLIGHT_ENABLE := 0

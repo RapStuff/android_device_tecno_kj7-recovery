@@ -1,3 +1,7 @@
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # Android fstab for OrangeFox / TWRP recovery on TECNO KJ7 (MT6789, kernel 6.12)
 # <src>                         <mnt_point>     <type>  <mnt_flags and options>                                                                                                           <fs_mgr_flags>
 
