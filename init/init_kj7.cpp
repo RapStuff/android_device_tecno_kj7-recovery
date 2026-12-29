@@ -24,4 +24,9 @@ void vendor_load_properties() {
         property_override("ro.product." + prop + "model", "TECNO KJ7");
         property_override("ro.product." + prop + "marketname", "TECNO SPARK 20 Pro+");
     }
+
+    // OrangeFox displays ro.product.system.device inside parentheses in the
+    // "* Device: {1} ({2})" banner when ro.orangefox.device_model is unset.
+    // Keep ro.product.device and all other partition device props as TECNO-KJ7.
+    property_override("ro.product.system.device", "Tecno Spark 20 Pro+");
 }
