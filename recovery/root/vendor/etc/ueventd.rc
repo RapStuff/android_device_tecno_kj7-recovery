@@ -7,9 +7,8 @@
 /dev/block/platform/soc/11270000.ufshci*  0660  root  system
 /dev/block/by-name/*                      0660  root  system
 
-# Display / Touch / USB
+# Display / USB
 /dev/dri/card0                  0660  system  system
-/dev/touch                      0660  root    system
 /dev/bus/usb/*                  0660  root    usb
 
 # Display backlight
