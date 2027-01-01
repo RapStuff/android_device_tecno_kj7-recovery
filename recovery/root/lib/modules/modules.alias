@@ -522,8 +522,6 @@ alias of:N*T*Cmediatek,i2c-leds-sgm37604a leds_mtk_disp
 alias of:N*T*Cmediatek,i2c-leds-sgm37604aC* leds_mtk_disp
 alias of:N*T*Cmediatek,mtk-leds leds_mtk_disp
 alias of:N*T*Cmediatek,mtk-ledsC* leds_mtk_disp
-alias char-major-10-242 rfkill
-alias devname:rfkill rfkill
 alias of:N*T*Cmediatek,charger mtk_charger_framework
 alias of:N*T*Cmediatek,chargerC* mtk_charger_framework
 alias of:N*T*Cmediatek,mt2712-wdt mtk_wdt
